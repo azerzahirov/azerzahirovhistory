@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AzərZahirov Tarix Xəritələri</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #0f0f0f;
+      color: white;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    h1 {
+      font-size: 42px;
+      margin-bottom: 50px;
+      text-align: center;
+    }
+
+    .menu {
+      display: flex;
+      gap: 30px;
+      flex-wrap: wrap;
+      justify-content: center;
+      width: 100%;
+      max-width: 900px;
+    }
+
+    .menu-btn {
+      background: #1d1d1d;
+      border: 2px solid #333;
+      color: white;
+      width: 320px;
+      height: 180px;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: 0.3s;
+      font-size: 28px;
+      font-weight: bold;
+    }
+
+    .menu-btn:hover {
+      background: #292929;
+      transform: scale(1.03);
+    }
+
+    .maps-page {
+      display: none;
+      width: 100%;
+      padding: 20px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .back-btn {
+      background: #222;
+      color: white;
+      border: none;
+      padding: 12px 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .maps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+    }
+
+    .map-card {
+      background: #181818;
+      border-radius: 15px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: 0.3s;
+      border: 1px solid #2d2d2d;
+    }
+
+    .map-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .map-card img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .map-title {
+      padding: 15px;
+      text-align: center;
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .viewer {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.95);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 20px;
+    }
+
+    .viewer img {
+      max-width: 95%;
+      max-height: 95%;
+      border-radius: 10px;
+    }
+
+    .close-viewer {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: #222;
+      color: white;
+      border: none;
+      padding: 10px 14px;
+      cursor: pointer;
+      border-radius: 10px;
+      font-size: 18px;
+    }
+
+    @media (max-width: 768px) {
+      h1 {
+        font-size: 30px;
+      }
+
+      .menu-btn {
+        width: 100%;
+        height: 140px;
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container" id="homePage">
+    <h1>AzərZahirov Tarix Xəritələri</h1>
+
+    <div class="menu">
+      <button class="menu-btn" onclick="openSection('azerbaijan')">
+        Azərbaycan Tarixi
+      </button>
+
+      <button class="menu-btn" onclick="openSection('world')">
+        Ümumi Tarix
+      </button>
+    </div>
+  </div>
+
+  <div class="maps-page" id="mapsPage">
+    <div class="topbar">
+      <button class="back-btn" onclick="goHome()">← Geri</button>
+      <h2 id="sectionTitle"></h2>
+    </div>
+
+    <div class="maps-grid" id="mapsGrid"></div>
+  </div>
+
+  <div class="viewer" id="viewer">
+    <button class="close-viewer" onclick="closeViewer()">✕</button>
+    <img id="viewerImage" src="" alt="Tarix xəritəsi">
+  </div>
+
+  <script>
+    const data = {
+      azerbaijan: [
+        {
+          title: 'Atropatena',
+          image: 'images/atropatena.jpg'
+        },
+        {
+          title: 'Şirvanşahlar',
+          image: 'images/sirvansahlar.jpg'
+        },
+        {
+          title: 'Səfəvilər',
+          image: 'images/sefeviler.jpg'
+        }
+      ],
+
+      world: [
+        {
+          title: 'Roma İmperiyası',
+          image: 'images/roma.jpg'
+        },
+        {
+          title: 'Monqol İmperiyası',
+          image: 'images/monqol.jpg'
+        },
+        {
+          title: 'Osmanlı İmperiyası',
+          image: 'images/osmanli.jpg'
+        }
+      ]
+    };
+
+    function openSection(section) {
+      document.getElementById('homePage').style.display = 'none';
+      document.getElementById('mapsPage').style.display = 'block';
+
+      const title = section === 'azerbaijan'
+        ? 'Azərbaycan Tarixi'
+        : 'Ümumi Tarix';
+
+      document.getElementById('sectionTitle').innerText = title;
+
+      const grid = document.getElementById('mapsGrid');
+      grid.innerHTML = '';
+
+      data[section].forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'map-card';
+
+        card.innerHTML = `
+          <img src="${item.image}" alt="${item.title}">
+          <div class="map-title">${item.title}</div>
+        `;
+
+        card.onclick = () => openViewer(item.image);
+
+        grid.appendChild(card);
+      });
+    }
+
+    function goHome() {
+      document.getElementById('homePage').style.display = 'flex';
+      document.getElementById('mapsPage').style.display = 'none';
+    }
+
+    function openViewer(image) {
+      document.getElementById('viewer').style.display = 'flex';
+      document.getElementById('viewerImage').src = image;
+    }
+
+    function closeViewer() {
+      document.getElementById('viewer').style.display = 'none';
+    }
+  </script>
+
+</body>
+</html>
